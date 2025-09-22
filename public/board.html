@@ -1,0 +1,566 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>게시판 - DCHSinfo</title>
+    <link rel="stylesheet" href="css/style.css">
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@300;400;500;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+
+    <!-- Firebase Import Map -->
+    <script type="importmap">
+    {
+        "imports": {
+            "firebase/app": "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js",
+            "firebase/auth": "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js",
+            "firebase/firestore": "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js",
+            "firebase/analytics": "https://www.gstatic.com/firebasejs/10.12.2/firebase-analytics.js"
+        }
+    }
+    </script>
+
+    <style>
+        /* 게시판 페이지 전용 스타일 */
+        .board-container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 100px 20px 40px;
+            min-height: 100vh;
+        }
+        
+        .board-header {
+            background: linear-gradient(135deg, var(--primary-color), var(--primary-dark));
+            color: var(--white);
+            padding: 3rem 2rem;
+            border-radius: 16px;
+            margin-bottom: 2rem;
+            text-align: center;
+        }
+        
+        .board-header h1 {
+            font-size: 2.5rem;
+            font-weight: 700;
+            margin-bottom: 0.5rem;
+        }
+        
+        .board-header p {
+            font-size: 1.1rem;
+            opacity: 0.9;
+        }
+        
+        .board-controls {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 2rem;
+            gap: 1rem;
+            flex-wrap: wrap;
+        }
+        
+        .search-container {
+            display: flex;
+            gap: 0.5rem;
+            flex: 1;
+            max-width: 400px;
+        }
+        
+        .search-input {
+            flex: 1;
+            padding: 0.75rem 1rem;
+            border: 2px solid var(--medium-gray);
+            border-radius: var(--border-radius);
+            font-size: 1rem;
+            transition: var(--transition);
+        }
+        
+        .search-input:focus {
+            outline: none;
+            border-color: var(--primary-color);
+        }
+        
+        .search-btn {
+            padding: 0.75rem 1.5rem;
+            background-color: var(--primary-color);
+            color: var(--white);
+            border: none;
+            border-radius: var(--border-radius);
+            cursor: pointer;
+            transition: var(--transition);
+            font-weight: 500;
+        }
+        
+        .search-btn:hover {
+            background-color: var(--primary-dark);
+        }
+        
+        .write-btn {
+            background: linear-gradient(135deg, var(--success-color), #059669);
+            color: var(--white);
+            border: none;
+            padding: 0.75rem 1.5rem;
+            border-radius: var(--border-radius);
+            cursor: pointer;
+            font-weight: 500;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            transition: var(--transition);
+        }
+        
+        .write-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: var(--shadow-lg);
+        }
+        
+        .write-btn:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+            transform: none;
+        }
+        
+        .posts-list {
+            background: var(--white);
+            border-radius: var(--border-radius);
+            overflow: hidden;
+            box-shadow: var(--shadow);
+        }
+        
+        .posts-header {
+            background-color: var(--light-gray);
+            padding: 1rem 1.5rem;
+            display: grid;
+            grid-template-columns: 1fr 120px 100px 120px;
+            gap: 1rem;
+            font-weight: 600;
+            color: var(--text-dark);
+            border-bottom: 2px solid var(--medium-gray);
+        }
+        
+        .post-item {
+            padding: 1.5rem;
+            border-bottom: 1px solid var(--medium-gray);
+            display: grid;
+            grid-template-columns: 1fr 120px 100px 120px;
+            gap: 1rem;
+            align-items: center;
+            transition: var(--transition);
+            cursor: pointer;
+        }
+        
+        .post-item:last-child {
+            border-bottom: none;
+        }
+        
+        .post-item:hover {
+            background-color: var(--light-gray);
+        }
+        
+        .post-title {
+            font-weight: 600;
+            color: var(--text-dark);
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+        
+        .post-title .new-badge {
+            background-color: var(--danger-color);
+            color: var(--white);
+            font-size: 0.6rem;
+            padding: 0.2rem 0.4rem;
+            border-radius: 8px;
+            font-weight: 500;
+        }
+        
+        .post-author {
+            color: var(--text-light);
+            font-size: 0.9rem;
+        }
+        
+        .post-comments {
+            color: var(--primary-color);
+            font-weight: 500;
+            display: flex;
+            align-items: center;
+            gap: 0.3rem;
+        }
+        
+        .post-date {
+            color: var(--text-light);
+            font-size: 0.9rem;
+        }
+        
+        .no-posts {
+            text-align: center;
+            padding: 4rem 2rem;
+            color: var(--text-light);
+        }
+        
+        .no-posts i {
+            font-size: 3rem;
+            margin-bottom: 1rem;
+            opacity: 0.5;
+        }
+        
+        .pagination {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 0.5rem;
+            margin-top: 2rem;
+        }
+        
+        .page-btn {
+            padding: 0.5rem 0.75rem;
+            border: 1px solid var(--medium-gray);
+            background-color: var(--white);
+            color: var(--text-dark);
+            cursor: pointer;
+            border-radius: var(--border-radius);
+            transition: var(--transition);
+        }
+        
+        .page-btn:hover {
+            background-color: var(--light-gray);
+        }
+        
+        .page-btn.active {
+            background-color: var(--primary-color);
+            color: var(--white);
+            border-color: var(--primary-color);
+        }
+        
+        .page-btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+        
+        /* 글쓰기 모달 */
+        .modal-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.5);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            z-index: 2000;
+            opacity: 0;
+            visibility: hidden;
+            transition: all 0.3s ease;
+        }
+        
+        .modal-overlay.active {
+            opacity: 1;
+            visibility: visible;
+        }
+        
+        .write-modal {
+            background: var(--white);
+            border-radius: 16px;
+            padding: 2rem;
+            width: 90%;
+            max-width: 600px;
+            max-height: 80vh;
+            overflow-y: auto;
+            transform: translateY(50px);
+            transition: transform 0.3s ease;
+        }
+        
+        .modal-overlay.active .write-modal {
+            transform: translateY(0);
+        }
+        
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 2rem;
+            padding-bottom: 1rem;
+            border-bottom: 2px solid var(--light-gray);
+        }
+        
+        .modal-header h2 {
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: var(--text-dark);
+        }
+        
+        .close-btn {
+            background: none;
+            border: none;
+            font-size: 1.5rem;
+            color: var(--text-light);
+            cursor: pointer;
+            padding: 0.5rem;
+            border-radius: 50%;
+            transition: var(--transition);
+        }
+        
+        .close-btn:hover {
+            background-color: var(--light-gray);
+            color: var(--text-dark);
+        }
+        
+        .write-form .form-group {
+            margin-bottom: 1.5rem;
+        }
+        
+        .write-form .form-label {
+            display: block;
+            margin-bottom: 0.5rem;
+            font-weight: 500;
+            color: var(--text-dark);
+        }
+        
+        .write-form .form-input {
+            width: 100%;
+            padding: 0.75rem;
+            border: 2px solid var(--medium-gray);
+            border-radius: var(--border-radius);
+            font-size: 1rem;
+            transition: var(--transition);
+        }
+        
+        .write-form .form-input:focus {
+            outline: none;
+            border-color: var(--primary-color);
+        }
+        
+        .write-form textarea {
+            resize: vertical;
+            min-height: 200px;
+            font-family: inherit;
+        }
+        
+        .modal-actions {
+            display: flex;
+            gap: 1rem;
+            justify-content: flex-end;
+            margin-top: 2rem;
+        }
+        
+        .cancel-btn {
+            padding: 0.75rem 1.5rem;
+            background-color: var(--medium-gray);
+            color: var(--text-dark);
+            border: none;
+            border-radius: var(--border-radius);
+            cursor: pointer;
+            font-weight: 500;
+            transition: var(--transition);
+        }
+        
+        .cancel-btn:hover {
+            background-color: var(--dark-gray);
+            color: var(--white);
+        }
+        
+        .submit-btn {
+            padding: 0.75rem 1.5rem;
+            background-color: var(--primary-color);
+            color: var(--white);
+            border: none;
+            border-radius: var(--border-radius);
+            cursor: pointer;
+            font-weight: 500;
+            transition: var(--transition);
+        }
+        
+        .submit-btn:hover {
+            background-color: var(--primary-dark);
+        }
+        
+        .submit-btn:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+        }
+        
+        .loading {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 2rem;
+            color: var(--text-light);
+        }
+        
+        .loading i {
+            font-size: 2rem;
+            animation: spin 1s linear infinite;
+        }
+        
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+        
+        /* 반응형 디자인 */
+        @media (max-width: 768px) {
+            .board-controls {
+                flex-direction: column;
+                align-items: stretch;
+            }
+            
+            .search-container {
+                max-width: 100%;
+            }
+            
+            .posts-header,
+            .post-item {
+                grid-template-columns: 1fr 80px;
+                gap: 0.5rem;
+            }
+            
+            .posts-header .author-col,
+            .posts-header .comments-col,
+            .post-author,
+            .post-comments {
+                display: none;
+            }
+            
+            .write-modal {
+                padding: 1.5rem;
+                margin: 1rem;
+            }
+            
+            .modal-actions {
+                flex-direction: column;
+            }
+        }
+        
+        @media (max-width: 480px) {
+            .board-header {
+                padding: 2rem 1rem;
+            }
+            
+            .board-header h1 {
+                font-size: 2rem;
+            }
+            
+            .posts-header,
+            .post-item {
+                padding: 1rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- 네비게이션 바 -->
+    <nav class="navbar">
+        <div class="nav-container">
+            <div class="nav-logo">
+                <h2>DCHSinfo</h2>
+                <span>동산고등학교</span>
+            </div>
+            <ul class="nav-menu">
+                <li class="nav-item">
+                    <a href="index.html" class="nav-link">홈</a>
+                </li>
+                <li class="nav-item">
+                    <a href="board.html" class="nav-link active">게시판</a>
+                </li>
+                <li class="nav-item">
+                    <a href="meal.html" class="nav-link">급식알리미</a>
+                </li>
+                <li class="nav-item">
+                    <a href="timetable.html" class="nav-link">시간표</a>
+                </li>
+                <li class="nav-item">
+                    <a href="login.html" class="nav-link login-btn">로그인</a>
+                </li>
+            </ul>
+            <div class="hamburger">
+                <span class="bar"></span>
+                <span class="bar"></span>
+                <span class="bar"></span>
+            </div>
+        </div>
+    </nav>
+
+    <!-- 게시판 컨테이너 -->
+    <div class="board-container">
+        <!-- 게시판 헤더 -->
+        <div class="board-header">
+            <h1>자유게시판</h1>
+            <p>동산고등학교 학생들의 소통 공간입니다</p>
+        </div>
+
+        <!-- 게시판 컨트롤 -->
+        <div class="board-controls">
+            <div class="search-container">
+                <input type="text" class="search-input" id="searchInput" placeholder="게시글 검색...">
+                <button class="search-btn" id="searchBtn">
+                    <i class="fas fa-search"></i>
+                </button>
+            </div>
+            <button class="write-btn" id="writeBtn" disabled>
+                <i class="fas fa-edit"></i>
+                글쓰기
+            </button>
+        </div>
+
+        <!-- 게시글 목록 -->
+        <div class="posts-list">
+            <div class="posts-header">
+                <div>제목</div>
+                <div class="author-col">작성자</div>
+                <div class="comments-col">댓글</div>
+                <div>작성일</div>
+            </div>
+            
+            <div id="postsContainer">
+                <div class="loading">
+                    <i class="fas fa-spinner"></i>
+                    <span style="margin-left: 0.5rem;">게시글을 불러오는 중...</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- 페이지네이션 -->
+        <div class="pagination" id="pagination" style="display: none;">
+            <button class="page-btn" id="prevBtn" disabled>
+                <i class="fas fa-chevron-left"></i>
+            </button>
+            <div id="pageNumbers"></div>
+            <button class="page-btn" id="nextBtn" disabled>
+                <i class="fas fa-chevron-right"></i>
+            </button>
+        </div>
+    </div>
+
+    <!-- 글쓰기 모달 -->
+    <div class="modal-overlay" id="writeModal">
+        <div class="write-modal">
+            <div class="modal-header">
+                <h2>새 게시글 작성</h2>
+                <button class="close-btn" id="closeModal">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+            
+            <form class="write-form" id="writeForm">
+                <div class="form-group">
+                    <label for="postTitle" class="form-label">제목</label>
+                    <input type="text" id="postTitle" class="form-input" placeholder="게시글 제목을 입력하세요" required>
+                </div>
+                
+                <div class="form-group">
+                    <label for="postContent" class="form-label">내용</label>
+                    <textarea id="postContent" class="form-input" placeholder="게시글 내용을 입력하세요" required></textarea>
+                </div>
+                
+                <div class="modal-actions">
+                    <button type="button" class="cancel-btn" id="cancelBtn">취소</button>
+                    <button type="submit" class="submit-btn" id="submitBtn">게시하기</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <script type="module" src="js/board.js"></script>
+    <script type="module" src="js/main.js"></script>
+</body>
+</html>

@@ -1,0 +1,504 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>급식알리미 - DCHSinfo</title>
+    <link rel="stylesheet" href="css/style.css">
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@300;400;500;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <style>
+        /* 급식알리미 페이지 전용 스타일 */
+        .meal-container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 100px 20px 40px;
+            min-height: 100vh;
+        }
+        
+        .meal-header {
+            background: linear-gradient(135deg, var(--accent-color), #f97316);
+            color: var(--white);
+            padding: 3rem 2rem;
+            border-radius: 16px;
+            margin-bottom: 2rem;
+            text-align: center;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .meal-header::before {
+            content: '🍽️';
+            position: absolute;
+            top: 1rem;
+            right: 2rem;
+            font-size: 4rem;
+            opacity: 0.3;
+        }
+        
+        .meal-header h1 {
+            font-size: 2.5rem;
+            font-weight: 700;
+            margin-bottom: 0.5rem;
+        }
+        
+        .meal-header p {
+            font-size: 1.1rem;
+            opacity: 0.9;
+        }
+        
+        .date-selector {
+            background: var(--white);
+            border-radius: var(--border-radius);
+            padding: 1.5rem;
+            margin-bottom: 2rem;
+            box-shadow: var(--shadow);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 1rem;
+            flex-wrap: wrap;
+        }
+        
+        .date-info {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+        
+        .date-info h3 {
+            color: var(--text-dark);
+            font-size: 1.2rem;
+            margin: 0;
+        }
+        
+        .today-badge {
+            background: linear-gradient(135deg, var(--primary-color), var(--primary-dark));
+            color: var(--white);
+            font-size: 0.8rem;
+            padding: 0.3rem 0.8rem;
+            border-radius: 20px;
+            font-weight: 500;
+        }
+        
+        .date-controls {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+        
+        .date-btn {
+            background: var(--light-gray);
+            border: 2px solid var(--medium-gray);
+            color: var(--text-dark);
+            padding: 0.5rem 1rem;
+            border-radius: var(--border-radius);
+            cursor: pointer;
+            transition: var(--transition);
+            font-weight: 500;
+        }
+        
+        .date-btn:hover {
+            background: var(--primary-color);
+            color: var(--white);
+            border-color: var(--primary-color);
+        }
+        
+        .date-btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+        
+        .date-input {
+            padding: 0.5rem;
+            border: 2px solid var(--medium-gray);
+            border-radius: var(--border-radius);
+            font-size: 1rem;
+        }
+        
+        .meal-content {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(350px, 1fr));
+            gap: 2rem;
+            margin-bottom: 2rem;
+        }
+        
+        .meal-card {
+            background: var(--white);
+            border-radius: 16px;
+            overflow: hidden;
+            box-shadow: var(--shadow);
+            transition: var(--transition);
+            position: relative;
+        }
+        
+        .meal-card:hover {
+            transform: translateY(-5px);
+            box-shadow: var(--shadow-lg);
+        }
+        
+        .meal-card-header {
+            padding: 1.5rem;
+            text-align: center;
+            position: relative;
+        }
+        
+        .meal-card.breakfast .meal-card-header {
+            background: linear-gradient(135deg, #fbbf24, #f59e0b);
+            color: var(--white);
+        }
+        
+        .meal-card.lunch .meal-card-header {
+            background: linear-gradient(135deg, #10b981, #059669);
+            color: var(--white);
+        }
+        
+        .meal-card.dinner .meal-card-header {
+            background: linear-gradient(135deg, #8b5cf6, #7c3aed);
+            color: var(--white);
+        }
+        
+        .meal-time {
+            font-size: 1.3rem;
+            font-weight: 700;
+            margin-bottom: 0.5rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.5rem;
+        }
+        
+        .meal-time-icon {
+            font-size: 1.5rem;
+        }
+        
+        .meal-time-period {
+            font-size: 0.9rem;
+            opacity: 0.9;
+        }
+        
+        .meal-card-body {
+            padding: 2rem 1.5rem;
+        }
+        
+        .meal-menu {
+            list-style: none;
+            padding: 0;
+            margin: 0;
+        }
+        
+        .meal-menu li {
+            padding: 0.75rem 0;
+            border-bottom: 1px solid var(--light-gray);
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            font-weight: 500;
+            color: var(--text-dark);
+            transition: var(--transition);
+        }
+        
+        .meal-menu li:last-child {
+            border-bottom: none;
+        }
+        
+        .meal-menu li:hover {
+            color: var(--primary-color);
+            padding-left: 0.5rem;
+        }
+        
+        .meal-menu li::before {
+            content: '🥢';
+            font-size: 1rem;
+        }
+        
+        .meal-info {
+            background: var(--light-gray);
+            border-radius: var(--border-radius);
+            padding: 1rem;
+            margin-top: 1rem;
+            border-left: 4px solid var(--accent-color);
+        }
+        
+        .meal-calories {
+            font-weight: 600;
+            color: var(--accent-color);
+            margin-bottom: 0.5rem;
+        }
+        
+        .meal-allergies {
+            font-size: 0.9rem;
+            color: var(--text-light);
+            line-height: 1.4;
+        }
+        
+        .no-meal {
+            text-align: center;
+            padding: 3rem;
+            color: var(--text-light);
+        }
+        
+        .no-meal i {
+            font-size: 3rem;
+            margin-bottom: 1rem;
+            opacity: 0.5;
+        }
+        
+        .no-meal h3 {
+            margin-bottom: 0.5rem;
+            color: var(--text-dark);
+        }
+        
+        .loading-meal {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 3rem;
+            color: var(--text-light);
+        }
+        
+        .loading-meal i {
+            font-size: 2rem;
+            margin-bottom: 1rem;
+            animation: spin 1s linear infinite;
+        }
+        
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+        
+        .error-message {
+            background: var(--white);
+            border-radius: var(--border-radius);
+            padding: 2rem;
+            text-align: center;
+            box-shadow: var(--shadow);
+            border-left: 4px solid var(--danger-color);
+        }
+        
+        .error-message i {
+            font-size: 2rem;
+            color: var(--danger-color);
+            margin-bottom: 1rem;
+        }
+        
+        .error-message h3 {
+            color: var(--danger-color);
+            margin-bottom: 1rem;
+        }
+        
+        .retry-btn {
+            background: var(--primary-color);
+            color: var(--white);
+            border: none;
+            padding: 0.75rem 1.5rem;
+            border-radius: var(--border-radius);
+            cursor: pointer;
+            font-weight: 500;
+            transition: var(--transition);
+            margin-top: 1rem;
+        }
+        
+        .retry-btn:hover {
+            background: var(--primary-dark);
+        }
+        
+        .school-info {
+            background: var(--white);
+            border-radius: var(--border-radius);
+            padding: 1.5rem;
+            box-shadow: var(--shadow);
+            text-align: center;
+            margin-bottom: 2rem;
+        }
+        
+        .school-info h4 {
+            color: var(--primary-color);
+            margin-bottom: 0.5rem;
+        }
+        
+        .school-info p {
+            color: var(--text-light);
+            font-size: 0.9rem;
+        }
+        
+        /* 반응형 디자인 */
+        @media (max-width: 768px) {
+            .meal-content {
+                grid-template-columns: 1fr;
+                gap: 1rem;
+            }
+            
+            .date-selector {
+                flex-direction: column;
+                text-align: center;
+                gap: 1rem;
+            }
+            
+            .date-controls {
+                flex-wrap: wrap;
+                justify-content: center;
+            }
+            
+            .meal-header {
+                padding: 2rem 1rem;
+            }
+            
+            .meal-header h1 {
+                font-size: 2rem;
+            }
+            
+            .meal-header::before {
+                font-size: 2.5rem;
+                top: 0.5rem;
+                right: 1rem;
+            }
+        }
+        
+        @media (max-width: 480px) {
+            .meal-card-body {
+                padding: 1.5rem 1rem;
+            }
+            
+            .date-controls {
+                flex-direction: column;
+                width: 100%;
+            }
+            
+            .date-input {
+                width: 100%;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- 네비게이션 바 -->
+    <nav class="navbar">
+        <div class="nav-container">
+            <div class="nav-logo">
+                <h2>DCHSinfo</h2>
+                <span>동산고등학교</span>
+            </div>
+            <ul class="nav-menu">
+                <li class="nav-item">
+                    <a href="index.html" class="nav-link">홈</a>
+                </li>
+                <li class="nav-item">
+                    <a href="board.html" class="nav-link">게시판</a>
+                </li>
+                <li class="nav-item">
+                    <a href="meal.html" class="nav-link active">급식알리미</a>
+                </li>
+                <li class="nav-item">
+                    <a href="timetable.html" class="nav-link">시간표</a>
+                </li>
+                <li class="nav-item">
+                    <a href="login.html" class="nav-link login-btn">로그인</a>
+                </li>
+            </ul>
+            <div class="hamburger">
+                <span class="bar"></span>
+                <span class="bar"></span>
+                <span class="bar"></span>
+            </div>
+        </div>
+    </nav>
+
+    <!-- 급식알리미 컨테이너 -->
+    <div class="meal-container">
+        <!-- 급식알리미 헤더 -->
+        <div class="meal-header">
+            <h1>급식알리미</h1>
+            <p>동산고등학교의 맛있는 급식 메뉴를 확인하세요</p>
+        </div>
+
+        <!-- 학교 정보 -->
+        <div class="school-info">
+            <h4>안산동산고등학교</h4>
+            <p>나이스 교육정보 개방 포털 연동</p>
+        </div>
+
+        <!-- 날짜 선택기 -->
+        <div class="date-selector">
+            <div class="date-info">
+                <h3 id="currentDate">오늘의 급식</h3>
+                <span class="today-badge" id="todayBadge">오늘</span>
+            </div>
+            <div class="date-controls">
+                <button class="date-btn" id="prevBtn">
+                    <i class="fas fa-chevron-left"></i>
+                    이전일
+                </button>
+                <input type="date" class="date-input" id="dateInput">
+                <button class="date-btn" id="nextBtn">
+                    다음일
+                    <i class="fas fa-chevron-right"></i>
+                </button>
+                <button class="date-btn" id="todayBtn">
+                    <i class="fas fa-home"></i>
+                    오늘
+                </button>
+            </div>
+        </div>
+
+        <!-- 급식 내용 -->
+        <div class="meal-content" id="mealContent">
+            <!-- 조식 -->
+            <div class="meal-card breakfast">
+                <div class="meal-card-header">
+                    <div class="meal-time">
+                        <span class="meal-time-icon">🌅</span>
+                        조식
+                    </div>
+                    <div class="meal-time-period">07:30 - 08:30</div>
+                </div>
+                <div class="meal-card-body">
+                    <div class="loading-meal" id="breakfastLoading">
+                        <i class="fas fa-spinner"></i>
+                        <span>메뉴를 불러오는 중...</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 중식 -->
+            <div class="meal-card lunch">
+                <div class="meal-card-header">
+                    <div class="meal-time">
+                        <span class="meal-time-icon">☀️</span>
+                        중식
+                    </div>
+                    <div class="meal-time-period">12:00 - 13:00</div>
+                </div>
+                <div class="meal-card-body">
+                    <div class="loading-meal" id="lunchLoading">
+                        <i class="fas fa-spinner"></i>
+                        <span>메뉴를 불러오는 중...</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 석식 -->
+            <div class="meal-card dinner">
+                <div class="meal-card-header">
+                    <div class="meal-time">
+                        <span class="meal-time-icon">🌙</span>
+                        석식
+                    </div>
+                    <div class="meal-time-period">18:00 - 19:00</div>
+                </div>
+                <div class="meal-card-body">
+                    <div class="loading-meal" id="dinnerLoading">
+                        <i class="fas fa-spinner"></i>
+                        <span>메뉴를 불러오는 중...</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script type="module" src="js/meal.js"></script>
+    <script type="module" src="js/main.js"></script>
+</body>
+</html>

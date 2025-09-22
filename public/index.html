@@ -1,0 +1,201 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>DCHSinfo - 동산고등학교 정보 포털</title>
+    <link rel="stylesheet" href="css/style.css">
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@300;400;500;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+
+    <!-- Firebase Import Map -->
+    <script type="importmap">
+    {
+        "imports": {
+            "firebase/app": "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js",
+            "firebase/auth": "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js",
+            "firebase/firestore": "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js",
+            "firebase/analytics": "https://www.gstatic.com/firebasejs/10.12.2/firebase-analytics.js"
+        }
+    }
+    </script>
+</head>
+<body>
+    <!-- 네비게이션 바 -->
+    <nav class="navbar">
+        <div class="nav-container">
+            <div class="nav-logo">
+                <h2>DCHSinfo</h2>
+                <span>동산고등학교</span>
+            </div>
+            <ul class="nav-menu">
+                <li class="nav-item">
+                    <a href="index.html" class="nav-link active">홈</a>
+                </li>
+                <li class="nav-item">
+                    <a href="board.html" class="nav-link">게시판</a>
+                </li>
+                <li class="nav-item">
+                    <a href="meal.html" class="nav-link">급식알리미</a>
+                </li>
+                <li class="nav-item">
+                    <a href="timetable.html" class="nav-link">시간표</a>
+                </li>
+                <li class="nav-item">
+                    <a href="login.html" class="nav-link login-btn">로그인</a>
+                </li>
+            </ul>
+            <div class="hamburger">
+                <span class="bar"></span>
+                <span class="bar"></span>
+                <span class="bar"></span>
+            </div>
+        </div>
+    </nav>
+
+    <!-- 메인 히어로 섹션 -->
+    <section class="hero">
+        <div class="hero-container">
+            <div class="hero-content">
+                <h1 class="hero-title">동산고등학교</h1>
+                <h2 class="hero-subtitle">정보 포털 시스템</h2>
+                <p class="hero-description">
+                    학교 생활에 필요한 모든 정보를 한 곳에서 확인하세요
+                </p>
+                <div class="hero-buttons">
+                    <a href="login.html" class="btn btn-primary">
+                        <i class="fas fa-sign-in-alt"></i>
+                        로그인 / 회원가입
+                    </a>
+                    <a href="board.html" class="btn btn-secondary">
+                        <i class="fas fa-comments"></i>
+                        게시판 둘러보기
+                    </a>
+                </div>
+            </div>
+            <div class="hero-image">
+                <div class="school-image-placeholder">
+                    <i class="fas fa-school"></i>
+                    <p>동산고등학교</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- 바로가기 메뉴 섹션 -->
+    <section class="shortcuts">
+        <div class="container">
+            <h2 class="section-title">바로가기 메뉴</h2>
+            <div class="shortcuts-grid">
+                <a href="board.html" class="shortcut-card">
+                    <div class="card-icon">
+                        <i class="fas fa-clipboard-list"></i>
+                    </div>
+                    <h3>게시판</h3>
+                    <p>자유롭게 소통하고 정보를 공유하세요</p>
+                    <div class="card-arrow">
+                        <i class="fas fa-arrow-right"></i>
+                    </div>
+                </a>
+
+                <a href="#" class="shortcut-card" id="noticeCard">
+                    <div class="card-icon">
+                        <i class="fas fa-bullhorn"></i>
+                    </div>
+                    <h3>공지사항</h3>
+                    <p>학교의 중요한 공지사항을 확인하세요</p>
+                    <div class="card-arrow">
+                        <i class="fas fa-arrow-right"></i>
+                    </div>
+                </a>
+
+                <a href="meal.html" class="shortcut-card">
+                    <div class="card-icon">
+                        <i class="fas fa-utensils"></i>
+                    </div>
+                    <h3>급식알리미</h3>
+                    <p>오늘의 급식 메뉴를 확인하세요</p>
+                    <div class="card-arrow">
+                        <i class="fas fa-arrow-right"></i>
+                    </div>
+                </a>
+
+                <a href="timetable.html" class="shortcut-card">
+                    <div class="card-icon">
+                        <i class="fas fa-calendar-alt"></i>
+                    </div>
+                    <h3>시간표</h3>
+                    <p>수업 시간표를 빠르게 확인하세요</p>
+                    <div class="card-arrow">
+                        <i class="fas fa-arrow-right"></i>
+                    </div>
+                </a>
+            </div>
+        </div>
+    </section>
+
+    <!-- 최근 공지사항 섹션 -->
+    <section class="recent-notices">
+        <div class="container">
+            <div class="notices-header">
+                <h2 class="section-title">최근 공지사항</h2>
+                <a href="#" class="view-all-btn">전체보기 <i class="fas fa-chevron-right"></i></a>
+            </div>
+            <div class="notices-list" id="noticesList">
+                <div class="notice-item">
+                    <div class="notice-badge new">새글</div>
+                    <div class="notice-content">
+                        <h4>2024년 2학기 중간고사 일정 안내</h4>
+                        <p class="notice-date">2024.09.20</p>
+                    </div>
+                </div>
+                <div class="notice-item">
+                    <div class="notice-content">
+                        <h4>교복 착용 규정 안내</h4>
+                        <p class="notice-date">2024.09.18</p>
+                    </div>
+                </div>
+                <div class="notice-item">
+                    <div class="notice-content">
+                        <h4>동아리 활동 신청 마감 안내</h4>
+                        <p class="notice-date">2024.09.15</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- 푸터 -->
+    <footer class="footer">
+        <div class="container">
+            <div class="footer-content">
+                <div class="footer-section">
+                    <h3>DCHSinfo</h3>
+                    <p>동산고등학교 정보 포털 시스템</p>
+                </div>
+                <div class="footer-section">
+                    <h4>바로가기</h4>
+                    <ul>
+                        <li><a href="board.html">게시판</a></li>
+                        <li><a href="meal.html">급식알리미</a></li>
+                        <li><a href="timetable.html">시간표</a></li>
+                    </ul>
+                </div>
+                <div class="footer-section">
+                    <h4>소셜 로그인</h4>
+                    <div class="social-links">
+                        <i class="fab fa-google"></i>
+                        <i class="fab fa-facebook"></i>
+                        <i class="fab fa-instagram"></i>
+                    </div>
+                </div>
+            </div>
+            <div class="footer-bottom">
+                <p>&copy; 2025 DCHSinfo. 동산고등학교 정보 포털 시스템</p>
+            </div>
+        </div>
+    </footer>
+
+    <script type="module" src="js/main.js"></script>
+</body>
+</html>
